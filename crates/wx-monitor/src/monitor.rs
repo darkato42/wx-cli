@@ -90,6 +90,11 @@ fn is_backend_unavailable(err: &notify::Error) -> bool {
         notify::ErrorKind::WatchNotFound => false,
         notify::ErrorKind::InvalidConfig(_) => false,
         notify::ErrorKind::MaxFilesWatch => true,
+        // FSEvents could not start the stream: polling still works.
+        notify::ErrorKind::WatchStartFailed => true,
+        // `ErrorKind` is non-exhaustive: treat new kinds as a backend problem
+        // so the monitor degrades to polling instead of failing.
+        _ => true,
     }
 }
 

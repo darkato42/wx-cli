@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-dirs = "6"
+dirs = "7"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 

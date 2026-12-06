@@ -779,14 +779,19 @@ impl TestServer {
     }
 
     fn get(&self, path: &str) -> (u16, Value) {
-        match ureq::get(&format!("{}{path}", self.base_url)).call() {
-            Ok(response) => {
-                let status = response.status();
-                (status, response.into_json().expect("json body"))
-            }
-            Err(ureq::Error::Status(status, response)) => {
-                let text = response.into_string().unwrap_or_default();
-                let body = serde_json::from_str(&text).unwrap_or(Value::String(text));
+        let agent: ureq::Agent = ureq::Agent::config_builder()
+            .http_status_as_error(false)
+            .build()
+            .into();
+        match agent.get(&format!("{}{path}", self.base_url)).call() {
+            Ok(mut response) => {
+                let status = response.status().as_u16();
+                let text = response.body_mut().read_to_string().unwrap_or_default();
+                let body = if status < 400 {
+                    serde_json::from_str(&text).expect("json body")
+                } else {
+                    serde_json::from_str(&text).unwrap_or(Value::String(text))
+                };
                 (status, body)
             }
             Err(err) => panic!("request {path} failed: {err}"),

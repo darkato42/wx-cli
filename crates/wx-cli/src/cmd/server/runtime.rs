@@ -241,17 +241,20 @@ pub fn probe_health(
     base_url: &str,
     token: Option<&str>,
 ) -> Result<ServerHealthPayload, Box<dyn std::error::Error>> {
-    let agent = ureq::AgentBuilder::new()
-        .timeout_connect(Duration::from_millis(250))
-        .timeout_read(Duration::from_millis(750))
-        .build();
+    let read_timeout = Some(Duration::from_millis(750));
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_connect(Some(Duration::from_millis(250)))
+        .timeout_recv_response(read_timeout)
+        .timeout_recv_body(read_timeout)
+        .build()
+        .into();
     let url = format!("{}/api/v1/health", base_url.trim_end_matches('/'));
     let mut request = agent.get(&url);
     if let Some(token) = token {
-        request = request.set("Authorization", &format!("Bearer {token}"));
+        request = request.header("Authorization", format!("Bearer {token}"));
     }
-    let response = request.call()?;
-    Ok(response.into_json::<ServerHealthPayload>()?)
+    let mut response = request.call()?;
+    Ok(response.body_mut().read_json::<ServerHealthPayload>()?)
 }
 
 #[derive(Clone, Debug)]

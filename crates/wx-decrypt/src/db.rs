@@ -197,7 +197,7 @@ fn verify_first_page_hmac(
     mac_key: &[u8; 32],
     params: &CryptoParams,
 ) -> bool {
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     use sha2::Sha512;
 
     type HmacSha512 = Hmac<Sha512>;
@@ -290,7 +290,7 @@ mod tests {
         salt: Option<&[u8; 16]>,
     ) -> Vec<u8> {
         use aes::cipher::{block_padding::NoPadding, BlockModeEncrypt, KeyIvInit};
-        use hmac::{Hmac, Mac};
+        use hmac::{Hmac, KeyInit, Mac};
         use sha2::Sha512;
 
         type HmacSha512 = Hmac<Sha512>;

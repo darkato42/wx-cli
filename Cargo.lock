@@ -3210,7 +3210,7 @@ dependencies = [
 
 [[package]]
 name = "wx-context"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "aes",
  "cbc",
@@ -3234,7 +3234,7 @@ dependencies = [
 
 [[package]]
 name = "wx-db"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "hex",
  "insta",
@@ -3251,7 +3251,7 @@ dependencies = [
 
 [[package]]
 name = "wx-decrypt"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "aes",
  "cbc",
@@ -3264,7 +3264,7 @@ dependencies = [
 
 [[package]]
 name = "wx-keychain"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "aes",
  "cbc",
@@ -3286,7 +3286,7 @@ dependencies = [
 
 [[package]]
 name = "wx-media"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "aes",
  "base64",
@@ -3304,7 +3304,7 @@ dependencies = [
 
 [[package]]
 name = "wx-monitor"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "aes",
  "cbc",
@@ -3325,7 +3325,7 @@ dependencies = [
 
 [[package]]
 name = "wx-paths"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "dirs",
  "libc",

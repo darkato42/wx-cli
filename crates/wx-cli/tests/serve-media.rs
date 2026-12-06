@@ -341,6 +341,28 @@ fn search_excludes_hits_from_hidden_sender() {
     assert!(body.contains(r#""items":[]"#), "{body}");
 }
 
+/// The per-conversation summary (count_by=talker) must not count hidden hits either.
+#[test]
+fn search_count_by_talker_excludes_hidden_sender() {
+    let server = spawn_test_server_with_hidden_contacts(&[HIDDEN_SENDER]);
+    let response = http_get(
+        &server.base_url,
+        "/api/v1/search?q=hiddenplans&count_by=talker",
+    );
+    assert_eq!(response.status_code, 200, "{response:#?}");
+    let body = String::from_utf8_lossy(&response.body);
+    assert!(body.contains(r#""items":[]"#), "{body}");
+    assert!(body.contains(r#""total_hits":0"#), "{body}");
+
+    let response = http_get(
+        &server.base_url,
+        "/api/v1/search?q=hiddenplans&count_by=talker&show_hidden=1",
+    );
+    assert_eq!(response.status_code, 200, "{response:#?}");
+    let body = String::from_utf8_lossy(&response.body);
+    assert!(body.contains(r#""total_hits":1"#), "{body}");
+}
+
 /// show_hidden=1 restores parity with the sessions/contacts endpoints.
 #[test]
 fn search_show_hidden_includes_hits_from_hidden_sender() {

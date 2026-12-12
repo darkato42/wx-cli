@@ -381,7 +381,7 @@ mod tests {
         salt: Option<&[u8; 16]>,
     ) -> Vec<u8> {
         use aes::cipher::{block_padding::NoPadding, BlockModeEncrypt, KeyIvInit};
-        use hmac::{Hmac, Mac};
+        use hmac::{Hmac, KeyInit, Mac};
         use sha2::Sha512;
 
         type HmacSha512 = Hmac<Sha512>;

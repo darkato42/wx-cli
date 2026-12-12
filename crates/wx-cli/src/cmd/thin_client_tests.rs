@@ -112,7 +112,10 @@ fn probe_health_does_not_append_empty_query_marker() {
 fn get_json_sends_bearer_token() {
     let (base_url, handle) = spawn_mock_server(|request| {
         assert!(request.starts_with("GET /api/v1/contacts?limit=10"));
-        assert!(request.contains("Authorization: Bearer secret-token\r\n"));
+        // Header names are case-insensitive; ureq 3 sends them lowercase.
+        assert!(request
+            .to_ascii_lowercase()
+            .contains("authorization: bearer secret-token\r\n"));
         http_response("200 OK", "{\"ok\":true}")
     });
 

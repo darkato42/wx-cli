@@ -45,6 +45,11 @@ impl VisibilityIndex {
         Self { hidden_persons }
     }
 
+    /// Whether nothing is hidden.
+    pub fn is_empty(&self) -> bool {
+        self.hidden_persons.is_empty()
+    }
+
     /// Whether this talker is hidden.
     pub fn is_hidden_talker(&self, talker: &str) -> bool {
         self.hidden_persons.contains(talker)

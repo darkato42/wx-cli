@@ -537,34 +537,38 @@ fn http_get_with_headers(
     headers: &[(&str, &str)],
 ) -> HttpResponse {
     let url = format!("{base_url}{path_and_query}");
-    let mut request = ureq::get(&url);
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .http_status_as_error(false)
+        .build()
+        .into();
+    let mut request = agent.get(&url);
     for (name, value) in headers {
-        request = request.set(name, value);
+        request = request.header(*name, *value);
     }
 
     match request.call() {
-        Ok(response) => build_http_response(response.status(), response),
-        Err(ureq::Error::Status(status_code, response)) => {
-            build_http_response(status_code, response)
-        }
+        Ok(response) => build_http_response(response),
         Err(err) => panic!("request failed for {url}: {err}"),
     }
 }
 
-fn build_http_response(status_code: u16, response: ureq::Response) -> HttpResponse {
+fn build_http_response(mut response: ureq::http::Response<ureq::Body>) -> HttpResponse {
+    let status_code = response.status().as_u16();
     let headers = response
-        .headers_names()
-        .into_iter()
-        .filter_map(|name| {
-            response
-                .header(&name)
-                .map(|value| (name.to_ascii_lowercase(), value.to_string()))
+        .headers()
+        .iter()
+        .filter_map(|(name, value)| {
+            value
+                .to_str()
+                .ok()
+                .map(|value| (name.as_str().to_ascii_lowercase(), value.to_string()))
         })
         .collect::<HashMap<_, _>>();
-    let mut body = Vec::new();
-    response
-        .into_reader()
-        .read_to_end(&mut body)
+    let body = response
+        .body_mut()
+        .with_config()
+        .limit(u64::MAX)
+        .read_to_vec()
         .expect("read response body");
     HttpResponse {
         status_code,

@@ -23,7 +23,10 @@ fn sessions_can_use_remote_json_path() {
             assert!(request.contains("offset=0"));
             assert!(request.contains("order=desc"));
             assert!(!request.contains("show_hidden="));
-            assert!(request.contains("Authorization: Bearer secret-token\r\n"));
+            // Header names are case-insensitive; ureq 3 sends them lowercase.
+            assert!(request
+                .to_ascii_lowercase()
+                .contains("authorization: bearer secret-token\r\n"));
             empty_envelope_response()
         }
         _ => unreachable!(),

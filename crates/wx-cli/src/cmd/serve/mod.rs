@@ -39,12 +39,15 @@ pub(crate) fn is_loopback(host: &str) -> bool {
 
 /// Generate a random 256-bit bearer token, hex encoded.
 ///
-/// Uses the OS CSPRNG via `getrandom` (re-exported by `rand`), so the token is
-/// not predictable from process state or start time.
+/// Uses the OS CSPRNG via `getrandom` (re-exported by `rand` as `SysRng`), so
+/// the token is not predictable from process state or start time.
 pub(crate) fn generate_auth_token() -> String {
-    use rand::RngCore;
+    use rand::TryRng;
     let mut bytes = [0u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    // Refuse to start with a weak token if the OS RNG is unavailable.
+    rand::rngs::SysRng
+        .try_fill_bytes(&mut bytes)
+        .expect("OS random number generator unavailable");
     hex::encode(bytes)
 }
 

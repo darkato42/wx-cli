@@ -1,5 +1,5 @@
 use aes::cipher::{block_padding::NoPadding, BlockModeDecrypt, KeyIvInit};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha512;
 
 use crate::error::DecryptError;

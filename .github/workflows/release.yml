@@ -12,11 +12,12 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
+          toolchain: stable
           targets: aarch64-apple-darwin
 
       - name: Extract changelog
@@ -37,11 +38,11 @@ jobs:
         run: |
           cd target/aarch64-apple-darwin/release
           chmod +x wx-cli
-          tar czf wx-cli-${{ github.ref_name }}-macos-arm64.tar.gz wx-cli
-          mv wx-cli-${{ github.ref_name }}-macos-arm64.tar.gz ${{ github.workspace }}/
+          tar czf "wx-cli-${GITHUB_REF_NAME}-macos-arm64.tar.gz" wx-cli
+          mv "wx-cli-${GITHUB_REF_NAME}-macos-arm64.tar.gz" "${GITHUB_WORKSPACE}/"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: wx-cli-${{ github.ref_name }}-macos-arm64.tar.gz
           body: ${{ steps.changelog.outputs.body }}
